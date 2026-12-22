@@ -747,7 +747,7 @@ Mistakes here are the most expensive to fix later: they cause data leaks, migrat
 - Done when: the user list is reviewed by the tech lead and the content lead.
 
 **P6.4 Launch checklist** · S · 🟡
-- Output: `noindex` removed in production only, sitemap submitted to Google Search Console, share-preview check (LINE, Facebook, Discord), HSTS turned on after HTTPS is stable.
+- Output: `noindex` removed in production only, sitemap submitted to Google Search Console, share-preview check (LINE, Facebook, Discord), HSTS turned on after HTTPS is stable. Production runs with `NODE_ENV=production`; `env.ts` defaults an unset `NODE_ENV` to development, so check it on any host other than Vercel.
 - Done when: every item is ticked in `docs/launch-checklist.md`.
 
 **P6.5 Monitoring and alerts** · S · 🟢
