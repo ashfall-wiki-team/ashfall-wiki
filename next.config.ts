@@ -3,6 +3,9 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+// Validates the environment when next dev / next build starts, before any route compiles.
+import './src/shared/env'
+
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 

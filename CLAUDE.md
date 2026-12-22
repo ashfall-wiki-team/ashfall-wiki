@@ -75,6 +75,7 @@ src/access/roles.ts       isAdmin · isReviewerOrAdmin · isStaff · publishedOr
 src/domain/               damage.ts · validation.ts · pending.ts
 src/lib/queries/<type>.ts published-only reads
 src/shared/env.ts         zod-validated environment — the only place that reads process.env
+src/shared/env.schema.ts  pure env schema and parseEnv (no process.env), imported by tests
 src/shared/logger.ts      pino logger · src/shared/messages.th.ts  UI labels
 src/components/ui/        Button, Chip, InfoBox, InfoRow, Table, Callout, Card …
 src/components/templates/ EntityTemplate, HubTemplate, ArticleTemplate
