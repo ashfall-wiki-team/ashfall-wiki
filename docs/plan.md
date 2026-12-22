@@ -143,6 +143,8 @@ The code is split into layers. **Imports only point downward.** A lower layer ne
 
 `payload.config.ts` sits at the root of `src/` and may import L2 (collections, globals) and `shared/`. `scripts/` may import `domain/`, `shared/` and the Payload config.
 
+The exact import rules, which are stricter than 'any lower layer', are enforced in `eslint.config.mjs` and documented in `docs/architecture.md`; those two are the source of truth.
+
 Why this matters for debugging (F2): a wrong number points to L1, missing data to L3 or L2, a broken layout to L4. Each layer has its own tests, so a failure points to a layer before anyone opens a file.
 
 ### 3.4 Folder structure
