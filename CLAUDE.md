@@ -84,7 +84,8 @@ src/migrations/           generated, committed, never edited after merge
 src/payload-types.ts      generated, committed
 scripts/                  import-wiki.ts · report-pending.ts
 tests/                    unit/ · integration/ · e2e/
-docs/                     plan.md · architecture.md · adr/ · design/ (Figma PNGs) · runbook.md
+docs/                     plan.md · architecture.md · environment.md · adr/ · design/ (Figma PNGs) · runbook.md
+.github/                  pull_request_template.md · ISSUE_TEMPLATE/ (task, bug) · workflows/ (P0.6)
 ```
 
 ## 6. Security rules (never break these)
