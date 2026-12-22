@@ -1,0 +1,18 @@
+# 1. Lint and format the staged files.
+pnpm exec lint-staged
+
+# 2. Scan the staged changes for secrets. gitleaks is a standalone binary,
+#    installed per developer (see README.md, "Install gitleaks").
+GITLEAKS_MIN="8.19.0"
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "✖ pre-commit: gitleaks is not installed, so the secret scan cannot run." >&2
+  echo "  Install gitleaks ${GITLEAKS_MIN} or newer: see README.md, section \"Install gitleaks\"." >&2
+  exit 1
+fi
+GITLEAKS_VERSION="$(gitleaks version 2>/dev/null | sed 's/^v//')"
+if [ "$(printf '%s\n%s\n' "$GITLEAKS_MIN" "$GITLEAKS_VERSION" | sort -V | head -n1)" != "$GITLEAKS_MIN" ]; then
+  echo "✖ pre-commit: gitleaks ${GITLEAKS_VERSION:-unknown} is too old; ${GITLEAKS_MIN} or newer is required." >&2
+  echo "  Update it: see README.md, section \"Install gitleaks\"." >&2
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --no-banner --verbose
