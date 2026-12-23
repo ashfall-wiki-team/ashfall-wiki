@@ -503,8 +503,11 @@ P2 can run in parallel with the second half of P1. P3.1–P3.3 (tokens and UI pr
 - Done when: requesting `/admin` while the database is down prints no connection string, password or database hostname in the server log, and a test covers it. Not met until P0.8e is merged, because our own logger still prints the database user.
 
 **P0.8e Database user in our logger** · S · 🔴 · right after P0.8d
-- Output: The shared scrubber also hides the database user, which Postgres quotes in messages such as a failed password and Payload copies into the log text.
-- Done when: requesting `/admin` with a wrong database password prints no database user in the server log, and the expected-failure test in `tests/server/console-leak.test.ts` is a normal passing test.
+- Output: The shared scrubber also hides the database user, which Postgres quotes in messages such as a failed password and Payload copies into the log text. It also closes two gaps in how secrets are matched.
+  - Common user names such as `postgres` are hidden only where a message names the database user, not in ordinary text such as `postgres:17`.
+  - A password that contains a quote is hidden whole; today the connection-string pattern stops at the quote and the rest can print.
+  - Secrets are also matched in their JSON-escaped form (`%j`, `JSON.stringify`), not only as `inspect` escapes them.
+- Done when: requesting `/admin` with a wrong database password prints no database user in the server log, and the expected-failure test in `tests/server/console-leak.test.ts` is a normal passing test; unit tests cover the three points above.
 
 **P0.9 Project documents** · S · 🟢
 - Output: `README.md`, `CLAUDE.md` (Appendix B), `docs/architecture.md`, `docs/adr/0001-stack.md`, PR template, issue templates (task, bug).
@@ -914,7 +917,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.7 | 2026-12-23 | Removed the Figma file key and the internal document title; recorded D1 (non-commercial, Vercel Hobby allowed) and D2 (tech lead) | — |
 | 1.8 | 2026-12-23 | Added P0.10: resolve known dependency vulnerabilities; P5.4 now covers Monaco's CDN loader | — |
 | 1.9 | 2026-12-23 | Recorded D7: temporary solo review in place of G1's human approval, section 5.5's second reviewer and Gate 1's tech-lead review | — |
-| 1.10 | 2026-12-23 | Added P0.8e: hide the database user in our logger; P0.8d is not done until it merges | — |
+| 1.10 | 2026-12-23 | Added P0.8e: hide the database user in our logger and match quoted and JSON-escaped secrets; P0.8d is not done until it merges | — |
 
 ---
 
