@@ -112,6 +112,7 @@ docs/                     plan.md · architecture.md · environment.md · adr/ �
 8. **Never render CMS content with `dangerouslySetInnerHTML`.** Rich text goes through the Lexical serializer.
 9. **Do not add dependencies** unless the task says so. If you think one is needed, propose it and wait.
 10. **Never run** deploys, migrations against preview/production, `git push --force` or destructive commands. Humans do these by following `docs/runbook.md`.
+11. When a command can print environment values (failing tests, driver errors, stack traces), write its output to a file and check it by machine before showing any of it.
 
 Access matrix. This is the full matrix from `docs/plan.md` §3.6, and the plan is the source of truth if they ever differ. Every cell has a test in `tests/integration/access-matrix.test.ts`.
 
