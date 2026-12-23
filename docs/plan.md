@@ -909,7 +909,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.6 | 2026-12-23 | T6: integration tests use their own `ashfall_test` database, created if missing; a clean state per run starts in P1.1, the first task whose integration tests write data | — |
 | 1.7 | 2026-12-23 | Removed the Figma file key and the internal document title; recorded D1 (non-commercial, Vercel Hobby allowed) and D2 (tech lead) | — |
 | 1.8 | 2026-12-23 | Added P0.10: resolve known dependency vulnerabilities; P5.4 now covers Monaco's CDN loader | — |
-| 1.9 | 2026-12-23 | Recorded D7: temporary solo review in place of G1's human approval | — |
+| 1.9 | 2026-12-23 | Recorded D7: temporary solo review in place of G1's human approval, section 5.5's second reviewer and Gate 1's tech-lead review | — |
 
 ---
 
@@ -938,7 +938,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | D4 | Final domain name and who pays for it | — | P6.1 |
 | D5 | Is a second language needed later? | Default until decided: Thai only. If yes, enable Payload localization before the first content import, because adding it later needs a data migration | P1.4 |
 | D6 | Achievement data: the list, categories, unlock conditions, reward types | The game team provides it. Until then, build the collection with nullable fields and keep the page in its empty state. | P1.4e (fields), P1.11 (import) |
-| D7 | Who approves pull requests while the team is not invited yet (rule G1)? | **Decided 2026-12-23, temporary:** G1's human approval is replaced by an organisation-admin bypass, for pull requests only, on the `protect-main` ruleset. Required checks stay enforced without bypass. Compensation: 🔴 PRs get a line-by-line self-review plus an independent AI review. | Revisit before the Phase 1 🔴 tasks (P1.1), or when a second person joins |
+| D7 | Who approves pull requests while the team is not invited yet (rule G1)? | **Decided 2026-12-23, temporary:** G1's human approval and section 5.5's second reviewer are replaced by an organisation-admin bypass, for pull requests only, on the `protect-main` ruleset. Required checks stay enforced without bypass. Compensation: 🔴 PRs get a line-by-line self-review plus an independent AI review. Until revisited, Gate 1's line-by-line tech-lead review of 🔴 PRs is a self-review plus the independent AI review. | Revisit before the Phase 1 🔴 tasks (P1.1), or when a second person joins |
 
 ---
 
