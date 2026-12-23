@@ -4,7 +4,7 @@
 |---|---|
 | Project | Ashfall Desert (ทะเลทรายแอชฟอลล์) wiki for a Roblox FPS game |
 | Document | Engineering development plan |
-| Plan version | 1.3 (2026-12-23) |
+| Plan version | 1.4 (2026-12-23) |
 | Status | Draft for team review |
 | Design source | Figma file `oUjF8wG2AnYebbBpP9QSqf`, page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
 | Stack decision | See the doc "แผนพัฒนา Ashfall Wiki และเทคโนโลยีที่แนะนำ" and ADR-0001 (to be written in task P0.9) |
@@ -483,13 +483,20 @@ P2 can run in parallel with the second half of P1. P3.1–P3.3 (tokens and UI pr
 - Output: a Vercel preview per PR connected to the Neon `preview` branch; `noindex` header and meta on everything except production.
 - Done when: opening a PR posts a working preview URL, and its `/admin` uses the preview database.
 
-**P0.8 Observability baseline** · S · 🟢
-- Output: Sentry (server + client, release = git SHA), `src/shared/logger.ts`, `/api/health`.
-- Done when: a test error thrown on preview appears in Sentry with the commit SHA; `/api/health` returns 200 and reports database status.
+**P0.8 Observability baseline** · split into P0.8a, P0.8b and P0.8c
+- Sentry needs the accounts from P0.5, and redacting Payload's own log output is separate work, so the logger and health check go first.
+
+**P0.8a Logger and health check** · S · 🟡
+- Output: `src/shared/logger.ts` (pino, redacts sensitive keys and secret values, reduces errors to name and code), `LOG_LEVEL` in the env schema, `/api/health`.
+- Done when: `/api/health` returns 200 with the database up and 503 within about 3 seconds with it stopped, with no secrets or hostnames in the response or the server log; redaction and health tests pass.
+
+**P0.8b Sentry** · S · 🟢 · after P0.5
+- Output: Sentry (server + client, release = git SHA).
+- Done when: a test error thrown on preview appears in Sentry with the commit SHA.
 
 **P0.8c Payload logger** · S · 🔴
 - Output: Route Payload's internal logging through `src/shared/logger.ts` so driver messages are redacted too.
-- Done when: a Postgres connection error logged by Payload itself (for example, starting the app with the database stopped) shows no connection string, password or database hostname, and a test covers it.
+- Done when: a Postgres connection error logged by Payload itself (for example, starting the app with the database stopped) shows no connection string, password or database hostname, and a test covers it; an integration test proves the pool error handler logs through our logger when the database drops a connection.
 
 **P0.9 Project documents** · S · 🟢
 - Output: `README.md`, `CLAUDE.md` (Appendix B), `docs/architecture.md`, `docs/adr/0001-stack.md`, PR template, issue templates (task, bug).
@@ -887,6 +894,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.1 | 2026-12-22 | Added the achievements page: `achievements` collection (P1.4e), achievements hub (P3.7), 36 pages, decision D6 | — |
 | 1.2 | 2026-12-22 | Answered the open questions from the first AI review: L0 `shared/` layer for env/logger/messages; trash and restore rules; how `reviewStatus` and `_status` work together; media and users access; damage keeps decimals; Tailwind v4 `@theme`; Node LTS rule; Docker Postgres for local; rate-limit mechanism decided in P5.4; command names unified | — |
 | 1.3 | 2026-12-23 | Added P0.8c: route Payload's internal logging through the redacting logger | — |
+| 1.4 | 2026-12-23 | Split P0.8 into P0.8a (logger and health check), P0.8b (Sentry, after P0.5) and P0.8c (Payload's logger); P0.8c also requires an integration test for the pool error handler | — |
 
 ---
 
