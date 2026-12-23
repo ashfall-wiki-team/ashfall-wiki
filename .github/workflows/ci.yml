@@ -34,6 +34,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Write a file with a lint error inside the runner only
+        run: |
+          echo "export const proof = (value: any): string => String(value)" > src/shared/proof.ts
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
