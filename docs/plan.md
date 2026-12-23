@@ -4,7 +4,7 @@
 |---|---|
 | Project | Ashfall Desert (ทะเลทรายแอชฟอลล์) wiki for a Roblox FPS game |
 | Document | Engineering development plan |
-| Plan version | 1.6 (2026-12-23) |
+| Plan version | 1.7 (2026-12-23) |
 | Status | Draft for team review |
 | Design source | Figma file: link in the team's private notes; page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
 | Stack decision | See the team's stack proposal (internal) and ADR-0001 (to be written in task P0.9) |
@@ -902,6 +902,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.4 | 2026-12-23 | Split P0.8 into P0.8a (logger and health check), P0.8b (Sentry, after P0.5) and P0.8c (Payload's logger); P0.8c also requires an integration test for the pool error handler | — |
 | 1.5 | 2026-12-23 | Added P0.8d: scrub errors that Next.js prints itself with the shared scrubber | — |
 | 1.6 | 2026-12-23 | T6: integration tests use their own `ashfall_test` database, created if missing; a clean state per run starts in P1.1, the first task whose integration tests write data | — |
+| 1.7 | 2026-12-23 | Removed the Figma file key and the internal document title; recorded D1 (non-commercial, Vercel Hobby allowed) and D2 (tech lead) | — |
 
 ---
 
@@ -924,8 +925,8 @@ Test data: tests seed their own data through factories. They never depend on imp
 
 | ID | Decision | Options | Needed before |
 |---|---|---|---|
-| D1 | Is the game or wiki commercial (in-game purchases, ads, sponsors)? | Non-commercial → Vercel Hobby. Commercial → Vercel Pro (about $20/month) or another host. | P0.5 |
-| D2 | Who are the tech lead, content lead and design owner? | Named people | P0.1 |
+| D1 | Is the game or wiki commercial (in-game purchases, ads, sponsors)? | **Decided 2026-12-23: non-commercial** (a project among friends, no income), so Vercel Hobby is allowed. Options were: non-commercial → Vercel Hobby; commercial → Vercel Pro (about $20/month) or another host. | P0.5 |
+| D2 | Who are the tech lead, content lead and design owner? | **Tech lead decided 2026-12-23: `@lenoadaaa-desig`** (CODEOWNERS). Content lead and design owner: still open. | P0.1 |
 | D3 | Is "recent changes" public or staff-only? | Public with display names only / staff-only | P4.4 |
 | D4 | Final domain name and who pays for it | — | P6.1 |
 | D5 | Is a second language needed later? | Default until decided: Thai only. If yes, enable Payload localization before the first content import, because adding it later needs a data migration | P1.4 |
