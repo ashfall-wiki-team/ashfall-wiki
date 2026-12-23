@@ -6,8 +6,8 @@
 | Document | Engineering development plan |
 | Plan version | 1.6 (2026-12-23) |
 | Status | Draft for team review |
-| Design source | Figma file `oUjF8wG2AnYebbBpP9QSqf`, page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
-| Stack decision | See the doc "แผนพัฒนา Ashfall Wiki และเทคโนโลยีที่แนะนำ" and ADR-0001 (to be written in task P0.9) |
+| Design source | Figma file: link in the team's private notes; page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
+| Stack decision | See the team's stack proposal (internal) and ADR-0001 (to be written in task P0.9) |
 
 ---
 
