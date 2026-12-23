@@ -34,6 +34,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Write a components to domain import inside the runner only
+        run: |
+          mkdir -p src/components src/domain
+          echo "export const proof = 1" > src/domain/proof.ts
+          printf "import { proof } from '@/domain/proof'\n\nexport const shown = String(proof)\n" > src/components/proof.ts
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
