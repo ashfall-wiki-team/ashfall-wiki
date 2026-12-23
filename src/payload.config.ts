@@ -32,6 +32,8 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
+  // Payload otherwise reports project metadata to telemetry.payloadcms.com on every start.
+  telemetry: false,
   onInit: (payload) => {
     // pg emits `error` on the pool when the server drops an idle connection (a restart, a
     // failover). Without a listener that is an uncaught exception, and Node prints the raw
