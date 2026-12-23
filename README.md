@@ -25,11 +25,10 @@ This takes about 15 minutes on a new machine, most of it downloads.
 
 ### Steps
 
-1. **Clone the repository.** The team repository URL is set up in task P0.1; until then, use the
-   path or URL you were given.
+1. **Clone the repository.**
 
    ```bash
-   git clone <repository-url> ashfall-wiki
+   git clone https://github.com/ashfall-wiki-team/ashfall-wiki.git
    cd ashfall-wiki
    ```
 
@@ -95,7 +94,8 @@ This takes about 15 minutes on a new machine, most of it downloads.
 
 9. **Open the admin** at <http://localhost:3000/admin>. On an empty database it redirects to
    **Create first user**: create your local admin account there. The public site is at
-   <http://localhost:3000>.
+   <http://localhost:3000>. To confirm that the app reaches the database, open
+   <http://localhost:3000/api/health>: it must show `{"status":"ok","db":"ok"}`.
 
 10. **Optional check** in a second terminal, in the project folder:
 
@@ -117,11 +117,14 @@ pnpm format:check          # check formatting without writing
 pnpm test                  # unit + integration tests (Vitest)
 pnpm test:unit             # unit tests only (tests/unit)
 pnpm test:integration      # integration tests only (tests/integration)
-pnpm build                 # production build (needs a valid .env and the database running)
+pnpm build                 # production build (needs a valid .env; no database until P5.3, see below)
 pnpm generate:types        # regenerate src/payload-types.ts after a schema change
 docker compose stop        # stop the database (data is kept in the "pgdata" volume)
 docker compose down -v     # delete this project's local database and its data
 ```
+
+`pnpm build` does not connect to the database today, because no page reads content at build time.
+Expect that to change with P5.3, which plans static generation for the public pages.
 
 ### Integration tests
 
@@ -201,7 +204,10 @@ package: it is too old for the hook.
 
 If gitleaks blocks a commit, remove the secret from the change. If it was ever committed or
 shared, rotate it and record it in the runbook (`docs/runbook.md`, task P0.5). Never bypass the
-hooks with `--no-verify`; CI runs the same checks.
+hooks with `--no-verify`. CI repeats the lint, format and secret checks, but it does not run
+commitlint. Pull requests are squash-merged, and GitHub fills in the commit message from the pull
+request title (or from the commit itself when there is only one), so **pull request titles must
+follow the commit convention too**.
 
 ## How we work
 
