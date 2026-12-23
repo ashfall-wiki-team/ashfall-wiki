@@ -2,3 +2,10 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+# Security overrides for transitive dependencies. Remove each one when its parent package
+# ships a fixed version. See docs/security/accepted-advisories.md for advisories not overridden.
+overrides:
+  # GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8; via @lexical/headless.
+  happy-dom: 21.0.4
+  # GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q; via monaco-editor, which pins an exact version.
+  dompurify: 3.5.2
