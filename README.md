@@ -117,6 +117,7 @@ pnpm format:check          # check formatting without writing
 pnpm test                  # unit + integration tests (Vitest)
 pnpm test:unit             # unit tests only (tests/unit)
 pnpm test:integration      # integration tests only (tests/integration)
+pnpm test:server           # server output leak test (run pnpm build first)
 pnpm build                 # production build (needs a valid .env; no database until P5.3, see below)
 pnpm generate:types        # regenerate src/payload-types.ts after a schema change
 docker compose stop        # stop the database (data is kept in the "pgdata" volume)

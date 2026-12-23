@@ -26,6 +26,7 @@ const elements = [
 const files = [
   { pattern: 'src/payload.config.ts', category: 'config' },
   { pattern: 'src/payload-types.ts', category: 'payload-types' },
+  { pattern: 'src/instrumentation.ts', category: 'instrumentation' },
   // TODO(P3.9): remove once the home page reads data through src/lib/queries.
   { pattern: 'src/app/\\(frontend\\)/page.tsx', category: 'legacy-home' },
 ]
@@ -57,6 +58,7 @@ const layerPolicies = [
   allow('access', ['access', 'domain', 'shared', 'payload-types']),
   allow('domain', ['domain', 'shared']),
   allow('shared', ['shared']),
+  allow('instrumentation', ['shared']),
   allow('config', ['collections', 'globals', 'access', 'shared']),
   allow('scripts', ['domain', 'shared', 'config', 'payload-types']),
 ]

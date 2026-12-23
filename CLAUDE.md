@@ -37,6 +37,7 @@ pnpm build                            # production build
 pnpm typecheck                        # tsc --noEmit
 pnpm lint                             # eslint (includes layer boundaries)
 pnpm test                             # unit + integration (Vitest)
+pnpm test:server                      # production server output (run pnpm build first)
 pnpm test:e2e                         # Playwright
 pnpm payload migrate:create <name>    # after any schema change
 pnpm payload migrate                  # apply migrations (local only; never run against preview/prod yourself)
@@ -78,6 +79,9 @@ src/shared/env.ts         zod-validated environment — the only place that read
 src/shared/env.schema.ts  pure env schema and parseEnv (no process.env), imported by tests
 src/shared/logger.ts      pino logger · src/shared/messages.th.ts  UI labels
 src/shared/create-logger.ts  pure logger factory: key redaction, secret scrubbing, error reduction
+src/shared/scrub-console.ts  console wrapper: formats, then scrubs; production errors lose their message
+src/shared/sanitize-error-args.ts  reduces errors in console arguments to name, code, digest and frames
+src/instrumentation.ts    Next.js startup hook, installs the console wrapper; reads only NEXT_RUNTIME
 src/lib/health/           check.ts (pure, timeout) · index.ts (database probe for /api/health)
 src/components/ui/        Button, Chip, InfoBox, InfoRow, Table, Callout, Card …
 src/components/templates/ EntityTemplate, HubTemplate, ArticleTemplate
@@ -85,7 +89,7 @@ src/styles/tokens.css     design tokens from Figma (light on :root, dark on [dat
 src/migrations/           generated, committed, never edited after merge
 src/payload-types.ts      generated, committed
 scripts/                  import-wiki.ts · report-pending.ts
-tests/                    unit/ · integration/ · e2e/
+tests/                    unit/ · integration/ · server/ · e2e/
 docs/                     plan.md · architecture.md · environment.md · adr/ · design/ (Figma PNGs) · runbook.md
 .github/                  pull_request_template.md · ISSUE_TEMPLATE/ (task, bug) · workflows/ (P0.6)
 ```

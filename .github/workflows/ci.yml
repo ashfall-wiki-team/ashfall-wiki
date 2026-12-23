@@ -108,6 +108,22 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      # Only for the server output test, which needs a database that rejects its password.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ashfall
+          POSTGRES_DB: ashfall
+          # Required by the image. Nothing logs in with it, and it lives only for this job.
+          POSTGRES_PASSWORD: unused-${{ github.run_id }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ashfall -d ashfall"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,7 +136,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Generate throwaway environment
-        # The environment is validated, but nothing connects to the database here.
+        # The environment is validated, but nothing logs in to the database here.
         run: |
           db_password="$(openssl rand -hex 24)"
           payload_secret="$(openssl rand -hex 32)"
@@ -131,6 +147,9 @@ jobs:
             echo "PAYLOAD_SECRET=$payload_secret"
           } >> "$GITHUB_ENV"
       - run: pnpm build
+      # In this job so that the required `build` check covers it.
+      - name: Check the server output for leaked database details
+        run: pnpm test:server
 
   audit:
     runs-on: ubuntu-24.04
