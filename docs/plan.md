@@ -4,7 +4,7 @@
 |---|---|
 | Project | Ashfall Desert (ทะเลทรายแอชฟอลล์) wiki for a Roblox FPS game |
 | Document | Engineering development plan |
-| Plan version | 1.7 (2026-12-23) |
+| Plan version | 1.8 (2026-12-23) |
 | Status | Draft for team review |
 | Design source | Figma file: link in the team's private notes; page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
 | Stack decision | See the team's stack proposal (internal) and ADR-0001 (to be written in task P0.9) |
@@ -506,6 +506,10 @@ P2 can run in parallel with the second half of P1. P3.1–P3.3 (tokens and UI pr
 - Output: `README.md`, `CLAUDE.md` (Appendix B), `docs/architecture.md`, `docs/adr/0001-stack.md`, PR template, issue templates (task, bug).
 - Done when: a teammate who has never seen the repo gets it running in under 15 minutes by following the README alone.
 
+**P0.10 Resolve known dependency vulnerabilities** · S · 🟡
+- Output: sharp and vitest upgraded to fixed versions; pnpm overrides for happy-dom and dompurify; advisories that are not fixed recorded in `docs/security/accepted-advisories.md` with a reason and a revisit date.
+- Done when: `pnpm audit --prod --audit-level high` passes; typecheck, lint, tests and build pass on a clean install; `/admin` loads.
+
 **Gate 0**
 - [ ] Fresh clone to a running site and admin in under 15 minutes, following the README.
 - [ ] CI blocks: type error, lint error, failing test, fake secret, layer violation.
@@ -736,6 +740,7 @@ Mistakes here are the most expensive to fix later: they cause data leaks, migrat
 
 **P5.4 Security review** · M · 🔴
 - Output: work through the Section 9 checklist; run an automated baseline scan (for example OWASP ZAP baseline) against preview; check headers with a header-checking tool; run manual access tests with each role; review every 🔴 file once more.
+- Also: Monaco's loader fetches from the jsDelivr CDN by default; decide on self-hosting or a CSP allowance.
 - Done when: every checklist item passes or has a written, approved waiver; findings are fixed in their own PRs with tests.
 
 **P5.5 Backups and restore drill** · S · 🔴
@@ -903,6 +908,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.5 | 2026-12-23 | Added P0.8d: scrub errors that Next.js prints itself with the shared scrubber | — |
 | 1.6 | 2026-12-23 | T6: integration tests use their own `ashfall_test` database, created if missing; a clean state per run starts in P1.1, the first task whose integration tests write data | — |
 | 1.7 | 2026-12-23 | Removed the Figma file key and the internal document title; recorded D1 (non-commercial, Vercel Hobby allowed) and D2 (tech lead) | — |
+| 1.8 | 2026-12-23 | Added P0.10: resolve known dependency vulnerabilities; P5.4 now covers Monaco's CDN loader | — |
 
 ---
 
