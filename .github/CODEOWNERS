@@ -1,0 +1,11 @@
+# Security-sensitive paths need a review from the tech lead (docs/plan.md, P0.1 and D2).
+# Paths start with / so they match from the repository root only.
+
+/src/access/            @lenoadaaa-desig
+/src/collections/       @lenoadaaa-desig
+/src/shared/env*        @lenoadaaa-desig
+/src/payload.config.ts  @lenoadaaa-desig
+/src/migrations/        @lenoadaaa-desig
+/next.config.ts         @lenoadaaa-desig
+/.github/               @lenoadaaa-desig
+/eslint.config.mjs      @lenoadaaa-desig
