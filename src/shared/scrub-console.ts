@@ -65,8 +65,6 @@ export function createConsoleScrubber({ mode, secrets }: ConsoleScrubberOptions)
 /** Wraps the console so everything printed through it is scrubbed. Safe to call twice. */
 export function installConsoleScrubber(target: Console, options: ConsoleScrubberOptions): void {
   if (INSTALLED in target) return
-  Object.defineProperty(target, INSTALLED, { value: true })
-
   const { format, formatDir } = createConsoleScrubber(options)
   // Every wrapper writes through these saved originals, so none can call another wrapper.
   const original = {
@@ -91,4 +89,6 @@ export function installConsoleScrubber(target: Console, options: ConsoleScrubber
     const frames = (holder.stack ?? '').split('\n').slice(1)
     original.error([`Trace: ${format(args, colors.err)}`, ...frames].join('\n'))
   }
+  // Last, so a failed attempt is never taken for a finished one.
+  Object.defineProperty(target, INSTALLED, { value: true })
 }

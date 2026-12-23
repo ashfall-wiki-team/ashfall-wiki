@@ -2,7 +2,13 @@ import { inspect, types } from 'node:util'
 
 const MAX_DEPTH = 10
 
-const FRAME_LINE = /^\s*at /
+// The frame formats V8 prints. A location is a path or URL with line and column, so
+// `at someone (db.example:5432:1)` in a message is not taken for a frame.
+const LOCATION = String.raw`(?:file://|node:|webpack|turbopack|/|[A-Za-z]:[\\/]).*:\d+:\d+`
+const SPECIAL = String.raw`native|<anonymous>(?::\d+:\d+)?|index \d+`
+const FRAME_LINE = new RegExp(
+  String.raw`^\s+at (?:(?:async )?(?:${LOCATION}|<anonymous>)|[^()]+ \((?:${LOCATION}|${SPECIAL}|eval at .+)\))$`,
+)
 
 interface ErrorLike {
   name?: unknown
@@ -23,12 +29,20 @@ function isErrorLike(value: object): value is ErrorLike {
   )
 }
 
-/** The `at …` lines only. A message can span several lines, so it is cut out first. */
-function stackFrames(error: ErrorLike): string[] {
-  if (typeof error.stack !== 'string') return []
-  const stack =
-    typeof error.message === 'string' ? error.stack.replace(error.message, () => '') : error.stack
-  return stack.split('\n').filter((line) => FRAME_LINE.test(line))
+/**
+ * The stack frames at the end of the stack. The text before them is the message as it was when
+ * the stack was first read, which `error.message` may no longer match, so it is not compared.
+ */
+function stackFrames({ stack }: ErrorLike): string[] {
+  if (typeof stack !== 'string') return []
+  const frames: string[] = []
+  // From the end: an older message line can look like a frame, but it is followed by more of
+  // the message, which ends the search before reaching it.
+  for (const line of stack.split('\n').reverse()) {
+    if (FRAME_LINE.test(line)) frames.unshift(line)
+    else if (frames.length > 0) break
+  }
+  return frames
 }
 
 /** Describes an error by name, code, digest and stack frames, never by its message. */
@@ -64,6 +78,8 @@ const printedAs = (text: string) => ({ [inspect.custom]: () => text })
 function sanitize(value: unknown, depth: number, seen: Set<object>): unknown {
   if (typeof value !== 'object' || value === null) return value
   if (isErrorLike(value)) return printedAs(describeError(value, 0, new Set()))
+  // Binary data holds no errors, and walking it would visit every byte.
+  if (ArrayBuffer.isView(value)) return value
   // The inspected form shows the rejection reason, which cannot be read synchronously.
   if (types.isPromise(value)) return printedAs('[Promise]')
   if (seen.has(value)) return printedAs('[Circular]')

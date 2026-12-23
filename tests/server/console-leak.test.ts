@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { startServer, type TestServer } from './start-server'
 
@@ -95,5 +95,37 @@ describe('database rejects the password', () => {
   // then change it to a plain `it`.
   it.fails('prints no canary through the logger', () => {
     expect(leaksIn(loggerLines(server))).toEqual([])
+  })
+})
+
+describe('startup fails', () => {
+  const DATABASE_URL = `postgres://${CANARIES.user}:${CANARIES.password}@${CANARIES.host}:5432/wiki`
+  let server: TestServer | undefined
+  afterEach(() => server?.stop())
+
+  const output = (running: TestServer) => running.stdout() + running.stderr()
+
+  it('exits and names the invalid variables without their values', async () => {
+    server = await startServer(DATABASE_URL.replace('postgres:', 'mysql:'), {
+      payloadSecret: CANARIES.payloadSecret,
+    })
+    expect(await server.exitCode()).toBe(1)
+    expect(output(server).includes('- DATABASE_URL: must start with')).toBe(true)
+    expect(output(server).includes('- PAYLOAD_SECRET: must be at least')).toBe(true)
+    expect(leaksIn(output(server))).toEqual([])
+  })
+
+  // A host that runs the build output without next.config.ts relies on the hook's own check.
+  it.each([
+    ['the environment is invalid', 'env', '- PAYLOAD_SECRET: must be at least'],
+    ['the console cannot be wrapped', 'console', 'The console scrubber could not be installed'],
+  ] as const)('serves no route when %s in the startup hook', async (_name, breakHook, printed) => {
+    server = await startServer(DATABASE_URL, { breakHook })
+    for (const pathname of ['/', '/admin', '/api/users', '/api/health']) {
+      // If the hook had passed, /api/health would answer 503 here, never 500.
+      expect(await server.request(pathname)).toBe(500)
+    }
+    expect(leaksIn(output(server))).toEqual([])
+    expect(output(server).includes(printed)).toBe(true)
   })
 })

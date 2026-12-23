@@ -54,6 +54,9 @@ flowchart LR
     `beforeSend`.
   - In development the scrubbed message stays, and `localhost` and `127.0.0.1` stay readable. The
     browser error page is not scrubbed.
+  - If the environment is invalid, `next start` exits with status 1 when it loads `next.config.ts`.
+    If the startup hook itself fails, Next.js answers every route with status 500 and serves only
+    built static files. Both print variable names or a fixed message, never values.
   - Not covered: anything printed before the hook runs, a crash that nothing handles (Node.js writes
     that to stderr itself), and the edge runtime, which no route uses.
 - **Database schema.** In local development Payload's push mode creates and updates tables

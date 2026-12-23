@@ -1,9 +1,10 @@
 import { Console } from 'node:console'
 import { Writable } from 'node:stream'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { knownSecrets, REDACTED, type LoggerMode } from '@/shared/create-logger'
+import { sanitizeErrorArgs } from '@/shared/sanitize-error-args'
 import {
   createConsoleScrubber,
   installConsoleScrubber,
@@ -63,6 +64,51 @@ describe('errors in production', () => {
 
   it('drops message lines that look like stack frames', () => {
     expect(format(new Error(`first\n    at ${UNKNOWN}\nlast`))).not.toContain('leak-check')
+  })
+
+  it.each([
+    ['is not a frame', `    at ${UNKNOWN}`],
+    ['has no location', `    at connect (${UNKNOWN})`],
+    ['names a database address', `    at connect (leak-check.internal:5432:1)`],
+    ['copies a frame', `    at leak-check (/app/server.js:1:2)`],
+  ])('drops an old message line that %s, when the message changed later', (_name, line) => {
+    const error = new Error(`first\n${line}\nlast`)
+    // V8 writes the message into the stack on first read, and never updates it afterwards.
+    expect(error.stack).toContain(line)
+    error.message = 'changed after the stack was captured'
+    const output = format(error)
+    expect(output).not.toContain('leak-check')
+    expect(output).toMatch(/\n {4}at .*scrub-console\.test\.ts/)
+  })
+
+  it('keeps every kind of real V8 frame', () => {
+    const frames = [
+      'at connect (/app/[root-of-the-server]__0x._.js:1:1770)',
+      'at async HomePage (/app/src/app/(frontend)/page.tsx:13:19)',
+      'at new Pool (file:///app/pool.js:1:2)',
+      'at Object.connect [as init] (node:internal/net:1:2)',
+      'at Object.<anonymous> (C:\\app\\server.js:1:2)',
+      'at /app/my folder/chunk.js:190:916',
+      'at async file:///app/server.js:1:2',
+      'at Array.map (<anonymous>)',
+      'at <anonymous>',
+      'at Array.forEach (native)',
+      'at async Promise.all (index 0)',
+      'at eval (eval at run (/app/a.js:1:2), <anonymous>:3:4)',
+    ].map((frame) => `    ${frame}`)
+    const error = new Error('x')
+    error.stack = ['Error: x', ...frames].join('\n')
+    expect(format(error).split('\n').slice(1)).toEqual(frames)
+  })
+
+  it('does not walk binary data', () => {
+    const ownKeys = vi.spyOn(Reflect, 'ownKeys')
+    const views = [Buffer.from('ab'), new Uint8Array(2), new DataView(new ArrayBuffer(2))]
+    const result = sanitizeErrorArgs(views)
+    const calls = ownKeys.mock.calls.length
+    ownKeys.mockRestore()
+    expect(calls).toBe(0)
+    expect(result).toEqual(views)
   })
 
   const wrap: Array<[string, (error: Error) => unknown[]]> = [
@@ -184,6 +230,15 @@ describe('installConsoleScrubber', () => {
     const value = Object.defineProperty({}, 'error', { value: new Error(UNKNOWN) })
     target.dir(value, { showHidden: true })
     expect(chunks.join('')).not.toContain('leak-check')
+  })
+
+  it('can be retried after a failed install', () => {
+    const target = new Console(new Writable()) as unknown as globalThis.Console
+    Object.defineProperty(target, 'dir', { value: target.dir, writable: false })
+    const attempt = () => installConsoleScrubber(target, { mode: 'production', secrets: SECRETS })
+    expect(attempt).toThrow()
+    // A second attempt must fail too, and not report the console as already wrapped.
+    expect(attempt).toThrow()
   })
 
   it('wraps only once', () => {

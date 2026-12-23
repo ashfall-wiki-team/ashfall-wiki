@@ -7,9 +7,8 @@ import { pathToFileURL } from 'node:url'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const NEXT_BIN = path.join(ROOT, 'node_modules/next/dist/bin/next')
-const TRIGGERS = pathToFileURL(
-  path.join(import.meta.dirname, 'fixtures/trigger-process-errors.mjs'),
-)
+const fixture = (name: string) =>
+  `--import=${pathToFileURL(path.join(import.meta.dirname, 'fixtures', name)).href}`
 const START_TIMEOUT_MS = 30_000
 
 export interface TestServer {
@@ -18,7 +17,15 @@ export interface TestServer {
   request: (pathname: string) => Promise<number>
   signal: (signal: NodeJS.Signals) => void
   isRunning: () => boolean
+  /** Waits until the server exits by itself and returns its exit code. */
+  exitCode: () => Promise<number | null>
   stop: () => Promise<void>
+}
+
+export interface StartOptions {
+  payloadSecret?: string
+  /** Makes the startup hook fail; see fixtures/break-startup-hook.mjs. */
+  breakHook?: 'env' | 'console'
 }
 
 async function freePort(): Promise<number> {
@@ -31,7 +38,10 @@ async function freePort(): Promise<number> {
 }
 
 /** Starts the production build with its own environment and records everything it prints. */
-export async function startServer(databaseUrl: string): Promise<TestServer> {
+export async function startServer(
+  databaseUrl: string,
+  { payloadSecret = 'leakcanary-payload-secret-0123456789', breakHook }: StartOptions = {},
+): Promise<TestServer> {
   if (!existsSync(path.join(ROOT, '.next/BUILD_ID'))) {
     throw new Error('No production build found. Run `pnpm build` before `pnpm test:server`.')
   }
@@ -41,14 +51,16 @@ export async function startServer(databaseUrl: string): Promise<TestServer> {
     [NEXT_BIN, 'start', '--port', String(port), '--hostname', '127.0.0.1'],
     {
       cwd: ROOT,
-      // Set explicitly, so values from .env never reach the server under test.
+      // Nothing is inherited except PATH. `next start` still loads .env files from the project
+      // folder: the values set here win, but any other key in a local .env reaches the server.
       env: {
         PATH: process.env.PATH,
         NODE_ENV: 'production',
-        NODE_OPTIONS: `--no-deprecation --import=${TRIGGERS.href}`,
+        NODE_OPTIONS: `--no-deprecation ${fixture('trigger-process-errors.mjs')} ${fixture('break-startup-hook.mjs')}`,
         NEXT_TELEMETRY_DISABLED: '1',
         DATABASE_URL: databaseUrl,
-        PAYLOAD_SECRET: 'leakcanary-payload-secret-0123456789',
+        PAYLOAD_SECRET: payloadSecret,
+        LEAK_TEST_BREAK_HOOK: breakHook,
         LOG_LEVEL: 'info',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -87,6 +99,10 @@ export async function startServer(databaseUrl: string): Promise<TestServer> {
     },
     signal: (signal) => void child.kill(signal),
     isRunning,
+    exitCode: async () => {
+      await exited
+      return child.exitCode
+    },
     stop,
   }
 }
