@@ -222,3 +222,10 @@ hooks with `--no-verify`; CI runs the same checks.
 | [`docs/architecture.md`](docs/architecture.md) | How the repository is built today: system context, layers and import rules, folder map, environments |
 | [`docs/environment.md`](docs/environment.md)   | Every environment variable, where it lives, and who may change it                                    |
 | [`docs/adr/`](docs/adr/)                       | Architecture decision records, starting with [ADR-0001: technology stack](docs/adr/0001-stack.md)    |
+
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE).
+
+The license covers the source code only. The game's name, content, images and data belong to the
+game's creators and are not covered by it.
