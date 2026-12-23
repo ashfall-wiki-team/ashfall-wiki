@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { env } from './shared/env'
+import { logger } from './shared/logger'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -31,4 +32,14 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
+  onInit: (payload) => {
+    // pg emits `error` on the pool when the server drops an idle connection (a restart, a
+    // failover). Without a listener that is an uncaught exception, and Node prints the raw
+    // driver error with its connection parameters. The count check keeps re-inits idempotent.
+    if (payload.db.name === 'postgres' && payload.db.pool.listenerCount('error') === 0) {
+      payload.db.pool.on('error', (err) => {
+        logger.error({ err }, 'postgres pool lost an idle connection')
+      })
+    }
+  },
 })

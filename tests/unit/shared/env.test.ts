@@ -24,7 +24,19 @@ function errorFrom(input: Record<string, string | undefined>): EnvValidationErro
 
 describe('parseEnv', () => {
   it('parses valid input and returns only the known variables', () => {
-    expect(parseEnv({ ...validInput, UNRELATED: 'ignored' })).toEqual(validInput)
+    expect(parseEnv({ ...validInput, UNRELATED: 'ignored' })).toEqual({
+      ...validInput,
+      LOG_LEVEL: 'info',
+    })
+  })
+
+  it('defaults LOG_LEVEL to info when it is unset or empty', () => {
+    expect(parseEnv(validInput).LOG_LEVEL).toBe('info')
+    expect(parseEnv({ ...validInput, LOG_LEVEL: '' }).LOG_LEVEL).toBe('info')
+  })
+
+  it.each(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])('accepts LOG_LEVEL=%s', (level) => {
+    expect(parseEnv({ ...validInput, LOG_LEVEL: level }).LOG_LEVEL).toBe(level)
   })
 
   it('accepts the postgresql:// scheme and a secret of exactly 32 characters', () => {
@@ -64,6 +76,7 @@ describe('parseEnv', () => {
       'mysql://admin:leak-check-password@db.internal:3306/wiki',
     ],
     ['NODE_ENV', 'must be development, test or production', 'leak-check-staging'],
+    ['LOG_LEVEL', 'must be fatal, error, warn, info, debug or trace', 'leak-check-verbose'],
   ])('fails for an invalid %s without printing the value', (variable, reason, value) => {
     expect(variable !== 'PAYLOAD_SECRET' || value.length === 31).toBe(true)
 

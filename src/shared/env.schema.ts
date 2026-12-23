@@ -5,11 +5,14 @@ const MESSAGES = {
   postgresUrl: 'must start with postgres:// or postgresql://',
   secretLength: 'must be at least 32 characters',
   nodeEnv: 'must be development, test or production',
+  logLevel: 'must be fatal, error, warn, info, debug or trace',
   invalid: 'is invalid',
 } as const
 
 // An empty value (for example `PAYLOAD_SECRET=` in a shell) counts as missing.
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value)
+
+export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const
 
 const EnvSchema = z.object({
   DATABASE_URL: z.preprocess(
@@ -28,6 +31,10 @@ const EnvSchema = z.object({
       .enum(['development', 'test', 'production'], { error: MESSAGES.nodeEnv })
       // The Payload CLI does not set NODE_ENV; Next.js and Vercel always do.
       .default('development'),
+  ),
+  LOG_LEVEL: z.preprocess(
+    emptyToUndefined,
+    z.enum(LOG_LEVELS, { error: MESSAGES.logLevel }).default('info'),
   ),
 })
 
