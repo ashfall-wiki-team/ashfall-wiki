@@ -4,7 +4,7 @@
 |---|---|
 | Project | Ashfall Desert (ทะเลทรายแอชฟอลล์) wiki for a Roblox FPS game |
 | Document | Engineering development plan |
-| Plan version | 1.2 (2026-12-22) |
+| Plan version | 1.3 (2026-12-23) |
 | Status | Draft for team review |
 | Design source | Figma file `oUjF8wG2AnYebbBpP9QSqf`, page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
 | Stack decision | See the doc "แผนพัฒนา Ashfall Wiki และเทคโนโลยีที่แนะนำ" and ADR-0001 (to be written in task P0.9) |
@@ -487,6 +487,10 @@ P2 can run in parallel with the second half of P1. P3.1–P3.3 (tokens and UI pr
 - Output: Sentry (server + client, release = git SHA), `src/shared/logger.ts`, `/api/health`.
 - Done when: a test error thrown on preview appears in Sentry with the commit SHA; `/api/health` returns 200 and reports database status.
 
+**P0.8c Payload logger** · S · 🔴
+- Output: Route Payload's internal logging through `src/shared/logger.ts` so driver messages are redacted too.
+- Done when: a Postgres connection error logged by Payload itself (for example, starting the app with the database stopped) shows no connection string, password or database hostname, and a test covers it.
+
 **P0.9 Project documents** · S · 🟢
 - Output: `README.md`, `CLAUDE.md` (Appendix B), `docs/architecture.md`, `docs/adr/0001-stack.md`, PR template, issue templates (task, bug).
 - Done when: a teammate who has never seen the repo gets it running in under 15 minutes by following the README alone.
@@ -882,6 +886,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.0 | 2026-12-22 | First version | — |
 | 1.1 | 2026-12-22 | Added the achievements page: `achievements` collection (P1.4e), achievements hub (P3.7), 36 pages, decision D6 | — |
 | 1.2 | 2026-12-22 | Answered the open questions from the first AI review: L0 `shared/` layer for env/logger/messages; trash and restore rules; how `reviewStatus` and `_status` work together; media and users access; damage keeps decimals; Tailwind v4 `@theme`; Node LTS rule; Docker Postgres for local; rate-limit mechanism decided in P5.4; command names unified | — |
+| 1.3 | 2026-12-23 | Added P0.8c: route Payload's internal logging through the redacting logger | — |
 
 ---
 
