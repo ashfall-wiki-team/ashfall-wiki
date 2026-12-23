@@ -17,18 +17,19 @@ flowchart LR
   N -->|Payload Local API| P[(PostgreSQL<br/>local: Docker 17<br/>hosted: Neon, planned P0.5)]
   N -->|S3 API, scoped token| R[(Cloudflare R2 media<br/><i>planned P1.3</i>)]
   N --> X[Sentry<br/><i>planned P0.8</i>]
-  GH[GitHub repo + Actions<br/><i>planned P0.1, P0.6</i>] -->|CI + deploy| E
+  GH[GitHub repo + Actions] -->|CI + deploy| E
 ```
 
 | Part | Status |
 |---|---|
 | Next.js app with Payload mounted at `/admin` and `/api` | In place |
 | Local PostgreSQL 17 in Docker | In place |
-| GitHub organization repo, CI | Planned (P0.1, P0.6) |
+| GitHub organization repo, CI | In place |
 | Vercel hosting and preview deployments | Planned (P0.5, P0.7) |
 | Neon PostgreSQL (`preview` and `main` branches) | Planned (P0.5) |
 | Cloudflare R2 media storage | Planned (P1.3) |
-| Sentry, structured logs, `/api/health` | Planned (P0.8) |
+| Structured logs, `/api/health` | In place |
+| Sentry | Planned (P0.8b) |
 
 ## Runtime
 
@@ -178,7 +179,7 @@ place.
 ├── .github/
 │   ├── pull_request_template.md
 │   ├── ISSUE_TEMPLATE/           task.md, bug.md
-│   └── workflows/                planned (P0.6)
+│   └── workflows/                ci.yml
 ├── .husky/                       pre-commit (lint-staged, gitleaks), commit-msg (commitlint)
 ├── scripts/                      planned: import-wiki.ts (P1.11), report-pending.ts (P2.4)
 ├── src/
@@ -197,7 +198,7 @@ place.
 │   ├── shared/
 │   │   ├── env.schema.ts         pure zod schema and parseEnv
 │   │   ├── env.ts                validated env; the only reader of process.env
-│   │   ├── logger.ts             planned (P0.8)
+│   │   ├── logger.ts             pino logger with redaction
 │   │   └── messages.th.ts        planned (P3)
 │   ├── styles/                   planned: tokens.css (P3.1)
 │   ├── migrations/               planned (P1.10)
@@ -240,7 +241,7 @@ Every variable, where it lives and who may change it: [`environment.md`](environ
 | `pnpm test` | local | Vitest `unit` and `integration` projects (integration is empty for now) |
 | gitleaks | pre-commit | Secrets in staged changes |
 | commitlint | commit-msg | `type(scope): summary`, scope = task ID, `deps` or `plan` |
-| CI | planned (P0.6) | All of the above, plus build, audit and generated-types drift |
+| CI | pull requests and pushes to `main` | All of the above except commitlint, plus build, audit and generated-types drift; gitleaks scans the full history |
 
 ## Differences from the plan
 
