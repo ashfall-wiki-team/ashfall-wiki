@@ -123,6 +123,20 @@ docker compose stop        # stop the database (data is kept in the "pgdata" vol
 docker compose down -v     # delete this project's local database and its data
 ```
 
+### Integration tests
+
+Integration tests (`tests/integration/`) need the local database running (`docker compose up -d`).
+They never use your development database:
+
+- They use a separate database, `ashfall_test`, on the same Postgres server. The test setup builds
+  its connection string from `DATABASE_URL` by replacing only the database name, for the test
+  process only; `.env` is not changed.
+- The first run creates `ashfall_test` if it does not exist, and Payload pushes the schema into
+  it. The setup never drops or truncates anything, and it refuses to run if the database name is
+  not `ashfall_test`.
+- If the database server is not reachable, the integration suite is skipped with the message
+  "local Postgres is not reachable; start it with `docker compose up -d`". Unit tests still run.
+
 ### Troubleshooting
 
 - **`failed to connect to the docker API … docker.sock`**: your active Docker context points to

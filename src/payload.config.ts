@@ -21,6 +21,8 @@ export default buildConfig({
   },
   collections: [Users],
   editor: lexicalEditor(),
+  // Payload's own log lines (including driver errors it reports) go through our redaction.
+  logger,
   secret: env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

@@ -21,8 +21,13 @@ export default defineConfig({
           name: 'integration',
           environment: 'node',
           include: ['tests/integration/**/*.test.ts'],
-          // Loads the local .env; unit tests stay independent of the environment.
+          // Loads the local .env and points DATABASE_URL at ashfall_test; unit tests stay
+          // independent of the environment.
           setupFiles: ['./vitest.setup.ts'],
+          // Creates ashfall_test when missing, or marks the run as having no database.
+          globalSetup: ['./tests/integration/global-setup.ts'],
+          // Payload's first start in a run compiles the schema and can take a while.
+          hookTimeout: 60_000,
         },
       },
     ],
