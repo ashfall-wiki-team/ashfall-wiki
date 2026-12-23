@@ -4,7 +4,7 @@
 |---|---|
 | Project | Ashfall Desert (ทะเลทรายแอชฟอลล์) wiki for a Roblox FPS game |
 | Document | Engineering development plan |
-| Plan version | 1.5 (2026-12-23) |
+| Plan version | 1.6 (2026-12-23) |
 | Status | Draft for team review |
 | Design source | Figma file `oUjF8wG2AnYebbBpP9QSqf`, page "Wiki · Acrylic" (light) and "Wiki · Acrylic (Dark)" |
 | Stack decision | See the doc "แผนพัฒนา Ashfall Wiki และเทคโนโลยีที่แนะนำ" and ADR-0001 (to be written in task P0.9) |
@@ -329,7 +329,7 @@ Each rule has an ID so reviews can cite it ("violates S4").
 - **T3 — Access-matrix tests:** every cell of Section 3.6 is an integration test against a real test database through the Payload Local API, using each role.
 - **T4 — End-to-end tests** (Playwright) for critical flows: the public page renders, staff log in, a draft goes through review to publish and appears live, the 404 page works, and an anonymous user cannot reach `/admin`.
 - **T5 — Every bug fix starts with a failing test** that reproduces the bug. The PR shows the test failing before the fix and passing after.
-- **T6 — Tests never touch production.** The test database is created and destroyed per run.
+- **T6 — Tests never touch production or the development database.** Integration tests use their own database, `ashfall_test`, on the local or CI Postgres server; it is created if missing and the setup refuses to run against any other database name. From P1.1, when integration tests start writing data, each run starts from a clean `ashfall_test` (reset under the same name guard).
 
 ### 4.4 Git and review (F2, F3)
 
@@ -522,6 +522,7 @@ Mistakes here are the most expensive to fix later: they cause data leaks, migrat
 **P1.1 Users and roles** · M · 🔴
 - Output: `users` auth collection: `role` select (`editor`, `reviewer`, `admin`) with `saveToJWT: true`; field-level access so only admins can set roles; `create` admin only (no public sign-up); `read`: staff can read every user's `displayName` and `role`, `email` is readable only by admins and the account owner, anonymous users read nothing; `maxLoginAttempts`, `lockTime`, `tokenExpiration`, secure cookies; first-admin creation documented in the runbook.
 - Done when: integration tests prove that an editor cannot change any role (including their own), anonymous users cannot create or read users, an editor cannot read another user's email, and an account locks after the configured number of failed logins.
+- Also: these are the first integration tests that write data, so the integration setup resets `ashfall_test` to a clean state at the start of each run, guarded by the existing database-name check (T6). It never touches the development database.
 
 **P1.2 Shared access helpers and the meta-test** · S · 🔴
 - Output: `src/access/roles.ts`:
@@ -900,6 +901,7 @@ Test data: tests seed their own data through factories. They never depend on imp
 | 1.3 | 2026-12-23 | Added P0.8c: route Payload's internal logging through the redacting logger | — |
 | 1.4 | 2026-12-23 | Split P0.8 into P0.8a (logger and health check), P0.8b (Sentry, after P0.5) and P0.8c (Payload's logger); P0.8c also requires an integration test for the pool error handler | — |
 | 1.5 | 2026-12-23 | Added P0.8d: scrub errors that Next.js prints itself with the shared scrubber | — |
+| 1.6 | 2026-12-23 | T6: integration tests use their own `ashfall_test` database, created if missing; a clean state per run starts in P1.1, the first task whose integration tests write data | — |
 
 ---
 
