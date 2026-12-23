@@ -192,6 +192,12 @@ Stop and ask instead of guessing when:
 - you need a new dependency, a schema change the task didn't mention, or files outside scope;
 - you would need to weaken a rule in section 6.
 
+Branches and pull requests:
+
+- Work on a branch named after the task, such as `p0.6-ci`, created from an up-to-date `main`. Never commit to `main`.
+- Commit there and push the branch. The human opens and merges the pull request.
+- Never push to `main`, merge or approve a pull request, or change repository settings.
+
 Commit format: `type(TaskID): summary`, for example `feat(P1.4): add weapons collection` or `fix(P3.5): hide null stats in infobox`.
 
 ### Risk tiers
